@@ -152,6 +152,7 @@ def rmsnorm2d_with_add_smoothquant_hip(
 def rmsnorm2d_hip(
     input: Tensor,
     weight: Tensor,
+    output: Tensor,
     epsilon: float,
     use_model_sensitive_rmsnorm: int = 0,
 ) -> Tensor:

@@ -1026,6 +1026,7 @@
     m.def("rmsnorm2d_hip", &rmsnorm2d_hip,                                                         \
           py::arg("input"),                                                                        \
           py::arg("weight"),                                                                       \
+          py::arg("out"),                                                                          \
           py::arg("epsilon"),                                                                      \
           py::arg("use_model_sensitive_rmsnorm") = 0);
 

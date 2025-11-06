@@ -371,7 +371,7 @@ __global__ void no_fused_rms_norm_kernel(NoFusedRMSNormParameter params)
 #pragma unroll
         for(int ii = 0; ii < VEC_HIDDEN_SIZE_LOC; ++ii)
         {
-            row_in_b16_ptr[ii] = vec_in_read_ptr[ii * THREADS_PER_ROW + params.stride >> 3];
+            row_in_b16_ptr[ii] = vec_in_read_ptr[ii * THREADS_PER_ROW + VEC_HIDDEN_SIZE_LOC];
         }
     }
 
@@ -514,12 +514,13 @@ void rmsnorm2d_with_add_smoothquant_hip(
 
 
 torch::Tensor
-rmsnorm2d_hip(torch::Tensor& input,
-              torch::Tensor& weight,
+rmsnorm2d_hip(const torch::Tensor& input,
+              const torch::Tensor& weight,
+			  std::optional<torch::Tensor>& out,
               double epsilon,
               int use_model_sensitive_rmsnorm = 0)
 {
-    torch::Tensor out = torch::empty_like(input);
+    torch::Tensor output = out.has_value() ? out.value() : torch::empty_like(input);
 
     int hidden_size = input.size(-1);
     int num_tokens = input.size(0);
@@ -537,7 +538,7 @@ rmsnorm2d_hip(torch::Tensor& input,
     const cudaStream_t stream = at::cuda::getCurrentCUDAStream();
 
     NoFusedRMSNormParameter params;
-    params.p_out = out.data_ptr();
+    params.p_out = output.data_ptr();
     params.p_input = input.data_ptr();
     params.p_weight = weight.data_ptr();
     params.epsilon = epsilon;
@@ -552,5 +553,5 @@ rmsnorm2d_hip(torch::Tensor& input,
         no_fused_rms_norm_kernel<ck_tile::bf16_t, 8192, 8, row_block, 256, float, ck_tile::bf16_t, false><<<grid, block, 0, stream>>>(params);
     }
 
-    return out;
+    return output;
 }

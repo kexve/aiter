@@ -30,7 +30,8 @@ void rmsnorm2d_with_add_smoothquant_hip(
     int use_model_sensitive_rmsnorm = 0); // 0: Use default RMSNorm; 1: Use T5-like implementation
                                           //
 torch::Tensor
-rmsnorm2d_hip(torch::Tensor& input,
-              torch::Tensor& weight,
+rmsnorm2d_hip(const torch::Tensor& input,
+              const torch::Tensor& weight,
+			  std::optional<torch::Tensor>& out,
               double epsilon,
-              int use_model_sensitive_rmsnorm = 0); // 0: Use default RMSNorm; 1: Use T5-like implementation
+              int use_model_sensitive_rmsnorm = 0);
